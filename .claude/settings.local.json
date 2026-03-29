@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -m pip install fastapi uvicorn python-multipart pydantic python-dateutil -q)",
+      "Bash(python test_imports.py)",
+      "Bash(curl -s http://localhost:8000/api/health)",
+      "Bash(curl -s http://localhost:8000/api/dashboard)",
+      "Bash(curl -s -X POST http://localhost:8000/api/query -H \"Content-Type: application/json\" -d '{\"\"query\"\": \"\"what is my spending difference from last month on health\"\"}')"
+    ]
+  }
+}

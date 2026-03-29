@@ -1,0 +1,15 @@
+# Python 3.14 compatible packages
+# Using pydantic v1 (1.10.x) and fastapi < 0.100 for compatibility
+fastapi==0.99.1
+uvicorn[standard]==0.41.0
+python-multipart==0.0.22
+pydantic==1.10.26
+email-validator==2.3.0
+python-dateutil==2.9.0
+sqlalchemy==2.0.48
+psycopg2-binary==2.9.11
+passlib==1.7.4
+bcrypt==3.2.2
+python-jose[cryptography]==3.5.0
+python-dotenv==1.2.2
+alembic==1.18.4

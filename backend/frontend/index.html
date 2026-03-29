@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Personal Finance Agent</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fas fa-robot"></i>
+                <span>FinanceAI</span>
+            </div>
+            <nav>
+                <a href="#" class="nav-item active" data-section="dashboard">
+                    <i class="fas fa-chart-pie"></i>
+                    <span data-i18n="nav.dashboard">Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-section="transactions">
+                    <i class="fas fa-list"></i>
+                    <span data-i18n="nav.transactions">Transactions</span>
+                </a>
+                <a href="#" class="nav-item" data-section="insights">
+                    <i class="fas fa-lightbulb"></i>
+                    <span data-i18n="nav.insights">Insights</span>
+                </a>
+                <a href="#" class="nav-item" data-section="security">
+                    <i class="fas fa-shield-alt"></i>
+                    <span data-i18n="nav.security">Security</span>
+                </a>
+                <a href="#" class="nav-item" data-section="budget">
+                    <i class="fas fa-wallet"></i>
+                    <span data-i18n="nav.budget">Budget</span>
+                </a>
+                <a href="#" class="nav-item" data-section="splits">
+                    <i class="fas fa-users"></i>
+                    <span data-i18n="nav.splits">Split Expenses</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <h1 data-i18n="app.title">AI Personal Finance Agent</h1>
+                <div class="header-actions">
+                    <div class="language-selector">
+                        <select id="languageSelect" onchange="changeLanguage(this.value)">
+                            <option value="en">English</option>
+                            <option value="hi">हिंदी</option>
+                        </select>
+                    </div>
+                    <div class="risk-indicator" id="riskIndicator">
+                        <i class="fas fa-shield-alt"></i>
+                        <span data-i18n="risk">Risk: Low</span>
+                    </div>
+                    <div class="user-menu" id="userMenu">
+                        <button class="user-menu-btn" onclick="toggleUserMenu()">
+                            <i class="fas fa-user-circle"></i>
+                            <span id="username">User</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="user-dropdown" id="userDropdown">
+                            <a href="#" onclick="showProfile()">
+                                <i class="fas fa-user"></i> Profile
+                            </a>
+                            <a href="#" onclick="showAccounts()">
+                                <i class="fas fa-wallet"></i> My Accounts
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" onclick="logout()" class="logout-link">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Chat Interface (Always visible) -->
+            <div class="chat-container">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message bot-message">
+                        <div class="message-avatar"><i class="fas fa-robot"></i></div>
+                        <div class="message-content">
+                            <p data-i18n="chat.welcome">Hello! I'm your AI Finance Assistant. Ask me anything about your spending, budgets, or financial health!</p>
+                            <div class="quick-queries">
+                                <button class="quick-query" data-query-key="chat.query1" data-i18n="chat.quickQuery1">
+                                    Why did my spending increase?
+                                </button>
+                                <button class="quick-query" data-query-key="chat.query2" data-i18n="chat.quickQuery2">
+                                    Top spending categories
+                                </button>
+                                <button class="quick-query" data-query-key="chat.query3" data-i18n="chat.quickQuery3">
+                                    Check for fraud
+                                </button>
+                                <button class="quick-query" data-query-key="chat.query4" data-i18n="chat.quickQuery4">
+                                    Monthly savings tips
+                                </button>
+                                <button class="quick-query" data-query-key="chat.query5" data-i18n="chat.quickQuery5">
+                                    Income vs expenses
+                                </button>
+                                <button class="quick-query" data-query-key="chat.query6" data-i18n="chat.quickQuery6">
+                                    Top merchants
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-input-container">
+                    <input type="text" id="chatInput" placeholder="Ask about your finances..." autocomplete="off">
+                    <button id="sendBtn" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard-section" class="section active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon income">
+                            <i class="fas fa-arrow-down"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label" data-i18n="dashboard.totalIncome">Total Income</span>
+                            <span class="stat-value" id="totalIncome">₹0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon expense">
+                            <i class="fas fa-arrow-up"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label" data-i18n="dashboard.totalSpent">Total Spent</span>
+                            <span class="stat-value" id="totalSpent">₹0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon balance">
+                            <i class="fas fa-wallet"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label" data-i18n="dashboard.netFlow">Net Flow</span>
+                            <span class="stat-value" id="netFlow">₹0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon change">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label" data-i18n="dashboard.vsLastMonth">vs Last Month</span>
+                            <span class="stat-value" id="momChange">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="card category-breakdown">
+                        <h3><i class="fas fa-chart-pie"></i> <span data-i18n="dashboard.spendingByCategory">Spending by Category</span></h3>
+                        <div id="categoryChart" class="category-list"></div>
+                    </div>
+
+                    <div class="card upcoming-expenses">
+                        <h3><i class="fas fa-calendar-alt"></i> <span class="i18n-text" data-i18n="dashboard.upcomingExpenses">Upcoming Expenses</span></h3>
+                        <div id="upcomingExpenses" class="expense-list"></div>
+                    </div>
+
+                    <div class="card recent-transactions">
+                        <h3><i class="fas fa-history"></i> <span class="i18n-text" data-i18n="dashboard.recentTransactions">Recent Transactions</span></h3>
+                        <div id="recentTransactions" class="transaction-list"></div>
+                    </div>
+
+                    <div class="card alerts">
+                        <h3><i class="fas fa-exclamation-triangle"></i> <span class="i18n-text" data-i18n="dashboard.alerts">Alerts & Anomalies</span></h3>
+                        <div id="alertsList" class="alerts-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Transactions Section -->
+            <section id="transactions-section" class="section">
+                <div class="transaction-management">
+                    <div class="card add-transaction">
+                        <h3><i class="fas fa-plus-circle"></i> <span data-i18n="transactions.addTransaction">Add Transaction</span></h3>
+                        <form id="addTransactionForm" class="transaction-form">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="txnDate">
+                                        <i class="fas fa-calendar-alt"></i> <span data-i18n="transactions.date">Date</span>
+                                    </label>
+                                    <input type="date" id="txnDate" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="txnType">
+                                        <i class="fas fa-exchange-alt"></i> <span data-i18n="transactions.type">Type</span>
+                                    </label>
+                                    <div class="type-toggle">
+                                        <button type="button" class="type-btn active" data-type="expense" onclick="setTransactionType('expense')">
+                                            <i class="fas fa-arrow-up"></i> <span data-i18n="transactions.expense">Expense</span>
+                                        </button>
+                                        <button type="button" class="type-btn" data-type="income" onclick="setTransactionType('income')">
+                                            <i class="fas fa-arrow-down"></i> <span data-i18n="transactions.income">Income</span>
+                                        </button>
+                                    </div>
+                                    <input type="hidden" id="txnType" value="expense">
+                                </div>
+
+                                <div class="form-group form-group-wide">
+                                    <label for="txnMerchant">
+                                        <i class="fas fa-store"></i> <span data-i18n="transactions.merchant">Merchant / Description</span>
+                                    </label>
+                                    <input type="text" id="txnMerchant" data-i18n-placeholder="transactions.merchantPlaceholder" placeholder="e.g., Starbucks, Amazon, Salary" required autocomplete="off">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="txnCategory">
+                                        <i class="fas fa-tag"></i> <span data-i18n="transactions.category">Category</span>
+                                    </label>
+                                    <select id="txnCategory" required>
+                                        <option value="" data-i18n="transactions.selectCategory">Select category...</option>
+                                        <option value="food">🍔 <span data-i18n="categories.food">Food & Dining</span></option>
+                                        <option value="transport">🚗 <span data-i18n="categories.transport">Transportation</span></option>
+                                        <option value="shopping">🛍️ <span data-i18n="categories.shopping">Shopping</span></option>
+                                        <option value="entertainment">🎬 <span data-i18n="categories.entertainment">Entertainment</span></option>
+                                        <option value="utilities">⚡ <span data-i18n="categories.utilities">Utilities</span></option>
+                                        <option value="healthcare">🏥 <span data-i18n="categories.healthcare">Healthcare</span></option>
+                                        <option value="education">📚 <span data-i18n="categories.education">Education</span></option>
+                                        <option value="travel">✈️ <span data-i18n="categories.travel">Travel</span></option>
+                                        <option value="other">📦 <span data-i18n="categories.other">Other</span></option>
+                                        <option value="income">💰 <span data-i18n="categories.income">Income</span></option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="txnAmount">
+                                        <i class="fas fa-dollar-sign"></i> <span data-i18n="transactions.amount">Amount</span>
+                                    </label>
+                                    <div class="amount-input-wrapper">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="number" id="txnAmount" step="0.01" min="0.01" placeholder="0.00" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-secondary" onclick="resetTransactionForm()">
+                                    <i class="fas fa-undo"></i> <span data-i18n="transactions.reset">Reset</span>
+                                </button>
+                                <button type="submit" class="btn btn-primary btn-add">
+                                    <i class="fas fa-plus"></i> <span data-i18n="transactions.addTransaction">Add Transaction</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="card upload-csv">
+                        <h3><i class="fas fa-file-csv"></i> <span data-i18n="transactions.importCSV">Import from CSV</span></h3>
+                        <div class="upload-area" id="uploadArea">
+                            <input type="file" id="csvFileInput" accept=".csv" hidden>
+                            <div class="upload-content" onclick="document.getElementById('csvFileInput').click()">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p data-i18n="transactions.uploadCSV">Click to upload CSV file</p>
+                                <span class="upload-hint" data-i18n="transactions.dragDrop">or drag and drop</span>
+                            </div>
+                        </div>
+                        <div class="csv-template">
+                            <p>CSV format: <code>date,merchant,category,amount,type</code></p>
+                            <button class="btn btn-text" onclick="downloadTemplate()">
+                                <i class="fas fa-download"></i> <span data-i18n="transactions.downloadTemplate">Download Template</span>
+                            </button>
+                        </div>
+                        <div id="uploadResult" class="upload-result"></div>
+                    </div>
+
+                    <div class="card data-management">
+                        <h3><i class="fas fa-database"></i> <span data-i18n="transactions.dataManagement">Data Management</span></h3>
+                        <div class="data-actions">
+                            <div class="data-info">
+                                <span id="transactionCount">0 <span data-i18n="transactions.transactions">transactions</span></span>
+                            </div>
+                            <button class="btn btn-danger" onclick="clearAllData()">
+                                <i class="fas fa-trash"></i> <span data-i18n="transactions.clearAll">Clear All Data</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 data-i18n="transactions.allTransactions">All Transactions</h3>
+                    <div id="allTransactions" class="transaction-list full"></div>
+                </div>
+            </section>
+
+            <!-- Insights Section -->
+            <section id="insights-section" class="section">
+                <div class="card">
+                    <h3 data-i18n="insights.title">Spending Insights</h3>
+                    <div id="spendingInsights" class="insights-list"></div>
+                </div>
+            </section>
+
+            <!-- Security Section -->
+            <section id="security-section" class="section">
+                <div class="security-dashboard">
+                    <div class="card risk-score-card">
+                        <h3 data-i18n="security.title">Fraud Risk Assessment</h3>
+                        <div id="riskScoreDetails" class="risk-details"></div>
+                    </div>
+                    <div class="card">
+                        <h3 data-i18n="security.allAlerts">All Security Alerts</h3>
+                        <div id="allAlerts" class="alerts-list full"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Budget Section -->
+            <section id="budget-section" class="section">
+                <div class="budget-dashboard">
+                    <div class="card budget-plan">
+                        <h3 data-i18n="budget.title">Recommended Budget Plan (50/30/20)</h3>
+                        <div id="budgetPlan" class="budget-plan-content"></div>
+                    </div>
+                    <div class="card">
+                        <h3 data-i18n="budget.aiSuggestions">AI Budget Suggestions</h3>
+                        <div id="budgetSuggestions" class="suggestions-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Split Expenses Section -->
+            <section id="splits-section" class="section">
+                <div class="split-expenses-dashboard">
+                    <!-- Summary Card -->
+                    <div class="card split-summary">
+                        <h3><i class="fas fa-users"></i> <span data-i18n="splits.summary">Split Expenses Summary</span></h3>
+                        <div id="splitSummaryContent">
+                            <div class="loading"><div class="spinner"></div><span data-i18n="splits.loading">Loading...</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Create Group Card -->
+                    <div class="card create-group">
+                        <h3><i class="fas fa-plus-circle"></i> <span data-i18n="splits.createGroup">Create Group</span></h3>
+                        <form id="createGroupForm" class="split-form">
+                            <div class="form-group">
+                                <label data-i18n="splits.groupName">Group Name</label>
+                                <input type="text" id="groupName" data-i18n-placeholder="splits.groupNamePlaceholder" placeholder="e.g., Trip to Goa, Roommates" required>
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="splits.description">Description (Optional)</label>
+                                <input type="text" id="groupDescription" data-i18n-placeholder="splits.descriptionPlaceholder" placeholder="Brief description">
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="splits.members">Members (comma-separated names)</label>
+                                <input type="text" id="groupMembers" data-i18n-placeholder="splits.membersPlaceholder" placeholder="John, Jane, Mike">
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> <span data-i18n="splits.createGroup">Create Group</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Quick Split Card -->
+                    <div class="card quick-split">
+                        <h3><i class="fas fa-bolt"></i> <span data-i18n="splits.quickSplit">Quick Split</span></h3>
+                        <form id="quickSplitForm" class="split-form">
+                            <div class="form-group">
+                                <label data-i18n="splits.splitDescription">Description</label>
+                                <input type="text" id="splitDescription" data-i18n-placeholder="splits.splitDescriptionPlaceholder" placeholder="e.g., Dinner, Taxi ride" required>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label data-i18n="transactions.amount">Amount</label>
+                                    <input type="number" id="splitAmount" step="0.01" placeholder="0.00" required>
+                                </div>
+                                <div class="form-group">
+                                    <label data-i18n="splits.splitType">Split Type</label>
+                                    <select id="splitType">
+                                        <option value="equal" data-i18n="splits.equal">Equal</option>
+                                        <option value="percentage" data-i18n="splits.percentage">Percentage</option>
+                                        <option value="exact" data-i18n="splits.exact">Exact Amount</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="splits.splitWith">Split With (comma-separated names)</label>
+                                <input type="text" id="splitWith" data-i18n-placeholder="splits.membersPlaceholder" placeholder="John, Jane, Mike" required>
+                            </div>
+                            <div class="form-group checkbox-group">
+                                <label>
+                                    <input type="checkbox" id="youPaid" checked>
+                                    <span data-i18n="splits.youPaid">You paid for this</span>
+                                </label>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-calculator"></i> <span data-i18n="splits.quickSplit">Create Split</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- People Summary Card -->
+                    <div class="card people-summary">
+                        <h3><i class="fas fa-address-book"></i> <span data-i18n="splits.peopleSummary">People Summary</span></h3>
+                        <div id="peopleSummaryList" class="people-list">
+                            <div class="loading"><div class="spinner"></div><span data-i18n="splits.loading">Loading...</span></div>
+                        </div>
+                    </div>
+
+                    <!-- My Groups Card -->
+                    <div class="card my-groups">
+                        <h3><i class="fas fa-list"></i> <span data-i18n="splits.myGroups">My Groups</span></h3>
+                        <div id="myGroupsList" class="groups-list">
+                            <div class="loading"><div class="spinner"></div><span data-i18n="splits.loading">Loading...</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Group Details Modal (hidden by default) -->
+                    <div id="groupDetailsModal" class="modal hidden">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h3 id="modalGroupName">Group Details</h3>
+                                <button class="btn-close" onclick="closeGroupModal()">&times;</button>
+                            </div>
+                            <div class="modal-body">
+                                <div id="groupActions" class="group-actions"></div>
+                                <div id="groupBalances" class="balances-section"></div>
+                                <div id="groupActivity" class="activity-section"></div>
+                                <div id="groupExpenses" class="expenses-section"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Add Expense to Group Modal (hidden by default) -->
+                    <div id="addExpenseModal" class="modal hidden">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h3 data-i18n="splits.addExpense">Add Expense to Group</h3>
+                                <button class="btn-close" onclick="closeAddExpenseModal()">&times;</button>
+                            </div>
+                            <div class="modal-body">
+                                <form id="addExpenseToGroupForm" class="split-form">
+                                    <input type="hidden" id="expenseGroupId">
+                                    <div class="form-group">
+                                        <label data-i18n="splits.splitDescription">Description</label>
+                                        <input type="text" id="groupExpenseDescription" data-i18n-placeholder="splits.splitDescriptionPlaceholder" placeholder="e.g., Dinner, Taxi" required>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label data-i18n="transactions.amount">Amount</label>
+                                            <input type="number" id="groupExpenseAmount" step="0.01" placeholder="0.00" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label data-i18n="splits.splitType">Split Type</label>
+                                            <select id="groupExpenseSplitType">
+                                                <option value="equal" data-i18n="splits.equal">Equal</option>
+                                                <option value="percentage" data-i18n="splits.percentage">Percentage</option>
+                                                <option value="exact" data-i18n="splits.exact">Exact Amount</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label data-i18n="transactions.category">Category</label>
+                                        <select id="groupExpenseCategory">
+                                            <option value="food" data-i18n="categories.food">Food & Dining</option>
+                                            <option value="transport" data-i18n="categories.transport">Transportation</option>
+                                            <option value="shopping" data-i18n="categories.shopping">Shopping</option>
+                                            <option value="entertainment" data-i18n="categories.entertainment">Entertainment</option>
+                                            <option value="utilities" data-i18n="categories.utilities">Utilities</option>
+                                            <option value="other" data-i18n="categories.other">Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label data-i18n="splits.paidBy">Paid By</label>
+                                        <select id="groupExpensePaidBy" required>
+                                            <option value="" data-i18n="splits.selectPayer">Select who paid...</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label data-i18n="splits.participants">Participants</label>
+                                        <div id="groupExpenseParticipants" class="participants-checkboxes">
+                                            <!-- Dynamically populated -->
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-plus"></i> <span data-i18n="splits.addExpense">Add Expense</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Record Settlement Modal (hidden by default) -->
+                    <div id="settlementModal" class="modal hidden">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h3 data-i18n="splits.recordSettlement">Record Settlement</h3>
+                                <button class="btn-close" onclick="closeSettlementModal()">&times;</button>
+                            </div>
+                            <div class="modal-body">
+                                <form id="recordSettlementForm" class="split-form">
+                                    <input type="hidden" id="settlementGroupId">
+                                    <div class="form-group">
+                                        <label data-i18n="splits.from">From (Who is paying)</label>
+                                        <select id="settlementFrom" required>
+                                            <option value="" data-i18n="splits.selectPayer">Select payer...</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label data-i18n="splits.to">To (Who is receiving)</label>
+                                        <select id="settlementTo" required>
+                                            <option value="" data-i18n="splits.selectRecipient">Select recipient...</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label data-i18n="splits.amount">Amount</label>
+                                        <input type="number" id="settlementAmount" step="0.01" placeholder="0.00" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label data-i18n="splits.notes">Notes (Optional)</label>
+                                        <input type="text" id="settlementNotes" data-i18n-placeholder="splits.notesPlaceholder" placeholder="e.g., Cash payment, Bank transfer">
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-check"></i> <span data-i18n="splits.recordSettlement">Record Settlement</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Profile Modal -->
+    <div id="profileModal" class="modal hidden">
+        <div class="modal-content profile-modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-circle"></i> My Profile</h3>
+                <button class="btn-close" onclick="closeProfileModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="profile-header">
+                    <div class="profile-avatar">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <div class="profile-info">
+                        <h4 id="profileName">User</h4>
+                        <p id="profileEmail">user@example.com</p>
+                    </div>
+                </div>
+
+                <div class="profile-stats">
+                    <div class="profile-stat">
+                        <span class="stat-label">Member Since</span>
+                        <span class="stat-value" id="profileJoined">-</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span class="stat-label">Total Transactions</span>
+                        <span class="stat-value" id="profileTransactions">0</span>
+                    </div>
+                    <div class="profile-stat">
+                        <span class="stat-label">Groups</span>
+                        <span class="stat-value" id="profileGroups">0</span>
+                    </div>
+                </div>
+
+                <form id="profileForm" class="profile-form">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="profileFullName" placeholder="Your full name">
+                    </div>
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="profileUsername" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="profileEmailInput" placeholder="Your email">
+                    </div>
+                    <div class="form-group">
+                        <label>Preferred Currency</label>
+                        <select id="profileCurrency">
+                            <option value="INR">INR - Indian Rupee (₹)</option>
+                            <option value="USD">USD - US Dollar ($)</option>
+                            <option value="EUR">EUR - Euro (€)</option>
+                            <option value="GBP">GBP - British Pound (£)</option>
+                            <option value="JPY">JPY - Japanese Yen (¥)</option>
+                            <option value="CAD">CAD - Canadian Dollar</option>
+                            <option value="AUD">AUD - Australian Dollar</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Language</label>
+                        <select id="profileLanguage">
+                            <option value="en">English</option>
+                            <option value="hi">हिंदी (Hindi)</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="closeProfileModal()">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+
+                <div class="profile-section">
+                    <h5><i class="fas fa-shield-alt"></i> Security</h5>
+                    <button type="button" class="btn btn-outline" onclick="showChangePasswordModal()">
+                        <i class="fas fa-key"></i> Change Password
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div id="changePasswordModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-key"></i> Change Password</h3>
+                <button class="btn-close" onclick="closeChangePasswordModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="changePasswordForm" class="profile-form">
+                    <div class="form-group">
+                        <label>Current Password</label>
+                        <input type="password" id="currentPassword" placeholder="Enter current password" required>
+                    </div>
+                    <div class="form-group">
+                        <label>New Password</label>
+                        <input type="password" id="newPassword" placeholder="Enter new password" required minlength="8">
+                        <small class="password-hint">Must be at least 8 characters</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm New Password</label>
+                        <input type="password" id="confirmPassword" placeholder="Confirm new password" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Update Password
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="closeChangePasswordModal()">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
